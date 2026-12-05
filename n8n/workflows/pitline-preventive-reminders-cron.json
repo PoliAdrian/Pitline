@@ -1,0 +1,31 @@
+{
+  "name": "Pitline - Recordatorios preventivos diarios",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 * * *" }] } },
+      "id": "1091efed-198d-4c94-b28d-a01d827373af",
+      "name": "Cada día a las 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.PITLINE_API_URL || 'http://pitline:8000'}}/api/reminders/dispatch-due",
+        "options": {}
+      },
+      "id": "79df0543-9919-4957-b4b2-f9bcf6c75681",
+      "name": "Despachar recordatorios pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Cada día a las 09:00": { "main": [[{ "node": "Despachar recordatorios pendientes", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Pitline - Chatbot de Telegram",
+  "nodes": [
+    {
+      "parameters": { "updates": ["message"], "additionalFields": {} },
+      "id": "4dce4ec8-0e91-42d7-a2d9-127c353b844a",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "webhookId": "pitline-chatbot",
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.PITLINE_API_URL || 'http://pitline:8000'}}/api/chatbot/message",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"message\": $json.message.text, \"telegram_chat_id\": String($json.message.chat.id), \"customer_name\": $json.message.from.first_name}",
+        "options": {}
+      },
+      "id": "ae4ba4e2-742f-4d35-a544-59b64a26c491",
+      "name": "Enviar mensaje a Pitline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$('Telegram Trigger').item.json.message.chat.id}}",
+        "text": "={{$json.reply}}",
+        "additionalFields": {}
+      },
+      "id": "a949b839-e1d0-41f0-bfe1-fb824bab6828",
+      "name": "Responder por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [760, 300],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": { "main": [[{ "node": "Enviar mensaje a Pitline", "type": "main", "index": 0 }]] },
+    "Enviar mensaje a Pitline": { "main": [[{ "node": "Responder por Telegram", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

@@ -1,0 +1,105 @@
+{
+  "name": "Pitline - Notificaciones por Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pitline-events",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "1a7ee684-54e6-4ca7-9e45-e3c267b9d050",
+      "name": "Pitline Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "pitline-events"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "outputKey": "quote.created", "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 }, "conditions": [{ "leftValue": "={{$json.body.event}}", "rightValue": "quote.created", "operator": { "type": "string", "operation": "equals" }, "id": "7edebf2e-6a91-4647-89eb-512d76204c31" }], "combinator": "and" } },
+            { "outputKey": "vehicle.delivered", "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 }, "conditions": [{ "leftValue": "={{$json.body.event}}", "rightValue": "vehicle.delivered", "operator": { "type": "string", "operation": "equals" }, "id": "b00ab66d-aebe-485d-b61f-aec9fe3fe150" }], "combinator": "and" } },
+            { "outputKey": "vehicle.status_changed", "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 }, "conditions": [{ "leftValue": "={{$json.body.event}}", "rightValue": "vehicle.status_changed", "operator": { "type": "string", "operation": "equals" }, "id": "faab72bd-715c-480d-a973-1760d5925bd0" }], "combinator": "and" } },
+            { "outputKey": "reminder.due", "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 }, "conditions": [{ "leftValue": "={{$json.body.event}}", "rightValue": "reminder.due", "operator": { "type": "string", "operation": "equals" }, "id": "926f9287-c755-4146-8405-f84154b275f2" }], "combinator": "and" } }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "id": "94d0317e-fd47-4078-87ee-d98193551f31",
+      "name": "Enrutar evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$json.body.telegram_chat_id}}",
+        "text": "={{$json.body.message_text}}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": { "rows": [{ "row": { "buttons": [{ "text": "Aprobar o rechazar presupuesto", "additionalFields": { "url": "={{$json.body.action_url}}" } }] } }] },
+        "additionalFields": {}
+      },
+      "id": "f71a44a4-31a7-45fc-8a44-71a93ba5ab66",
+      "name": "Enviar presupuesto",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 100],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{$json.body.telegram_chat_id}}",
+        "text": "={{$json.body.message_text}}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": { "rows": [{ "row": { "buttons": [{ "text": "Dejar reseña en Google ⭐", "additionalFields": { "url": "={{$json.body.action_url}}" } }] } }] },
+        "additionalFields": {}
+      },
+      "id": "7689e4a1-bde4-41c1-8c8a-3595033dc75d",
+      "name": "Enviar solicitud de reseña",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 250],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    },
+    {
+      "parameters": { "resource": "message", "operation": "sendMessage", "chatId": "={{$json.body.telegram_chat_id}}", "text": "={{$json.body.message_text}}", "additionalFields": {} },
+      "id": "b7a792c2-9da9-4c44-9775-7704a15b5965",
+      "name": "Enviar cambio de estado",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 400],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    },
+    {
+      "parameters": { "resource": "message", "operation": "sendMessage", "chatId": "={{$json.body.telegram_chat_id}}", "text": "={{$json.body.message_text}}", "additionalFields": {} },
+      "id": "bd648ca7-8203-44ce-8a9e-4af6716226de",
+      "name": "Enviar recordatorio",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 550],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    },
+    {
+      "parameters": { "resource": "message", "operation": "sendMessage", "chatId": "={{$json.body.telegram_chat_id}}", "text": "={{$json.body.message_text}}", "additionalFields": {} },
+      "id": "5d110d96-b129-48ce-8ccf-f4a74f3070f3",
+      "name": "Enviar evento genérico",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 700],
+      "credentials": { "telegramApi": { "id": "PITLINE_TELEGRAM_BOT_CREDENTIAL_ID", "name": "Pitline Telegram Bot" } }
+    }
+  ],
+  "connections": {
+    "Pitline Webhook": { "main": [[{ "node": "Enrutar evento", "type": "main", "index": 0 }]] },
+    "Enrutar evento": { "main": [[{ "node": "Enviar presupuesto", "type": "main", "index": 0 }], [{ "node": "Enviar solicitud de reseña", "type": "main", "index": 0 }], [{ "node": "Enviar cambio de estado", "type": "main", "index": 0 }], [{ "node": "Enviar recordatorio", "type": "main", "index": 0 }], [{ "node": "Enviar evento genérico", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}
