@@ -3,17 +3,17 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: pitline
     restart: unless-stopped
-    ports:
-      - "${PORT:-8000}:8000"
+    mem_limit: 256m
+    expose:
+      - "8000"
     environment:
       APP_NAME: "${APP_NAME:-Pitline}"
       DATABASE_URL: "${DATABASE_URL:-sqlite:///./data/pitline.db}"
       N8N_WEBHOOK_URL: "${N8N_WEBHOOK_URL:-}"
       TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
       GOOGLE_REVIEW_URL: "${GOOGLE_REVIEW_URL:-}"
-      PUBLIC_APP_URL: "${PUBLIC_APP_URL:-http://localhost:8000}"
+      PUBLIC_APP_URL: "${PUBLIC_APP_URL:-http://100.110.237.21:8090}"
     volumes:
       - pitline_data:/app/data
     healthcheck:
